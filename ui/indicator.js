@@ -44,7 +44,12 @@ const timeLabel = date => `${String(date.getHours()).padStart(2, '0')}:${String(
 
 const fileStamp = date => date.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 
-export const Indicator = GObject.registerClass(
+// An explicit GTypeName: GJS would otherwise name it after the file path
+// (Gjs_ui_indicator_Indicator), which clashes with any other extension that
+// also has a ui/indicator.js with an Indicator class.
+export const Indicator = GObject.registerClass({
+    GTypeName: 'ColabSessions_Indicator',
+},
 class Indicator extends PanelMenu.Button {
     /**
      * @param {object} params
