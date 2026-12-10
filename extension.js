@@ -36,6 +36,13 @@ export default class ColabSessionsExtension extends Extension {
     }
 
     disable() {
+        // This extension uses the unlock-dialog session mode: it stays
+        // enabled while the screen is locked, so that a session being created
+        // or a startup script being run is still followed (and its
+        // notification shown) after unlocking. The icon is hidden while
+        // locked and there are no keybindings. disable() therefore runs only
+        // when the user turns the extension off or logs out.
+        //
         // The autostop unit is left as it is: it belongs to the preference,
         // not to the extension being enabled (it does nothing once the
         // extension is removed).
