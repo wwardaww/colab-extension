@@ -1,10 +1,13 @@
 {
   "name": "Colab Sessions",
-  "description": "Your Google Colab runtimes in the top bar, through Google's official colab command line tool (uv tool install google-colab-cli).\n\n- See your running sessions, their hardware and your compute unit balance\n- Start a new session with one click (CPU, T4, L4, G4, H100, A100 or TPU)\n- Stop one session or all of them\n- Pick a scripts folder; a startup script (.py, .ipynb or .sh) runs on every new session, and any script runs on a session from the menu, with its output saved to a log\n- Optional (on by default): stop all sessions when you log out or shut down, so idle runtimes stop using compute units\n\nThe colab tool does the Google sign-in and keeps the login; the extension never sees it. The extension starts the colab tool for each action, and for the log out stop it installs a small systemd user service (~/.config/systemd/user/colab-sessions-autostop.service), removed again when you turn the option off.\n\nNot affiliated with, funded by, or associated with Google.",
+  "description": "Your Google Colab runtimes in the top bar, through Google's official colab command line tool (uv tool install google-colab-cli).\n\n- See your running sessions, their hardware and your compute unit balance\n- Start a new session with one click (CPU, T4, L4, G4, H100, A100 or TPU)\n- Stop one session or all of them\n- Pick a scripts folder; a startup script (.py, .ipynb or .sh) runs on every new session, and any script runs on a session from the menu, with its output saved to a log\n- Optional (on by default): stop all sessions when you log out or shut down, so idle runtimes stop using compute units\n\nThe colab tool does the Google sign-in and keeps the login; the extension never sees it. The extension starts the colab tool for each action, and for the log out stop it installs a small systemd user service (~/.config/systemd/user/colab-sessions-autostop.service), removed again when you turn the option off or disable the extension.\n\nNot affiliated with, funded by, or associated with Google.",
   "uuid": "colabsessions@arda.com",
   "settings-schema": "org.gnome.shell.extensions.colabsessions",
   "gettext-domain": "colabsessions",
   "url": "https://github.com/wwardaww/colab-extension",
+  "donations": {
+    "github": "wwardaww"
+  },
   "session-modes": ["user", "unlock-dialog"],
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "version-name": "1.0.0"

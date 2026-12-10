@@ -3,6 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: colabsessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 05:04+0300\n"
 "PO-Revision-Date: 2026-12-10 04:45+0300\n"
 "Last-Translator: Arda\n"
 "Language-Team: Turkish\n"
@@ -12,138 +14,156 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: prefs.js:34 prefs.js:47 prefs.js:107
+#: prefs.js:32 prefs.js:89
 msgid "Scripts folder"
 msgstr "Script klasörü"
 
-#: prefs.js:64
+#: prefs.js:46
 msgid "Colab command line tool"
 msgstr "Colab komut satırı aracı"
 
-#: prefs.js:65
+#: prefs.js:47
 #, javascript-format
-msgid "Everything goes through Google’s official colab tool, which also does the sign-in. Install it with: %s"
-msgstr "Her şey Google’ın resmi colab aracıyla yapılır, giriş de onunla. Kurmak için: %s"
+msgid ""
+"Everything goes through Google’s official colab tool, which also does the "
+"sign-in. Install it with: %s"
+msgstr ""
+"Her şey Google’ın resmi colab aracıyla yapılır, giriş de onunla. Kurmak "
+"için: %s"
 
-#: prefs.js:67
+#: prefs.js:49
 msgid "Status"
 msgstr "Durum"
 
-#: prefs.js:68
+#: prefs.js:50
 msgid "Instructions"
 msgstr "Talimatlar"
 
-#: prefs.js:72
+#: prefs.js:54
 #, javascript-format
 msgid "Found: %s"
 msgstr "Bulundu: %s"
 
-#: prefs.js:72
+#: prefs.js:54
 msgid "Not found"
 msgstr "Bulunamadı"
 
-#: prefs.js:78
+#: prefs.js:60
 msgid "Path"
 msgstr "Yol"
 
-#: prefs.js:78
+#: prefs.js:60
 msgid "Leave empty to find it automatically."
 msgstr "Otomatik bulunması için boş bırakın."
 
-#: prefs.js:83
+#: prefs.js:65
 msgid "New sessions"
 msgstr "Yeni oturumlar"
 
-#: prefs.js:86
+#: prefs.js:68
 msgid "CPU (no accelerator)"
 msgstr "CPU (hızlandırıcı yok)"
 
-#: prefs.js:88
+#: prefs.js:70
 msgid "Hardware for one-click sessions"
 msgstr "Tek tıkla açılan oturumların donanımı"
 
-#: prefs.js:89
-msgid "“New session with…” in the menu offers the others. Availability depends on your Colab plan."
-msgstr "Diğerleri menüdeki “Şununla yeni oturum…” altında. Hangilerinin verileceği Colab planınıza bağlı."
+#: prefs.js:71
+msgid ""
+"“New session with…” in the menu offers the others. Availability depends on "
+"your Colab plan."
+msgstr ""
+"Diğerleri menüdeki “Şununla yeni oturum…” altında. Hangilerinin verileceği "
+"Colab planınıza bağlı."
 
-#: prefs.js:96
+#: prefs.js:78
 msgid "High-RAM machine"
 msgstr "Yüksek RAM’li makine"
 
-#: prefs.js:96
+#: prefs.js:78
 msgid "Needs Colab Pro or Pro+."
 msgstr "Colab Pro veya Pro+ gerekir."
 
-#: prefs.js:97
+#: prefs.js:79
 msgid "Name prefix"
 msgstr "Ad öneki"
 
-#: prefs.js:97
+#: prefs.js:79
 msgid "Sessions are named like prefix-MMDD-HHMM."
 msgstr "Oturumlar önek-AAGG-SSDD biçiminde adlandırılır."
 
-#: prefs.js:103
+#: prefs.js:85
 msgid "Scripts"
 msgstr "Scriptler"
 
-#: prefs.js:104
+#: prefs.js:86
 #, javascript-format
-msgid ".py and .ipynb files run with “colab exec”, .sh files as a %s cell. The output is saved in %s and opened from the menu."
-msgstr ".py ve .ipynb dosyaları “colab exec” ile, .sh dosyaları %s hücresi olarak çalışır. Çıktı %s içine kaydedilir ve menüden açılır."
+msgid ""
+".py and .ipynb files run with “colab exec”, .sh files as a %s cell. The "
+"output is saved in %s and opened from the menu."
+msgstr ""
+".py ve .ipynb dosyaları “colab exec” ile, .sh dosyaları %s hücresi olarak "
+"çalışır. Çıktı %s içine kaydedilir ve menüden açılır."
 
-#: prefs.js:108
+#: prefs.js:90
 msgid "Choose…"
 msgstr "Seç…"
 
-#: prefs.js:119
+#: prefs.js:101
 msgid "Startup script"
 msgstr "Başlangıç scripti"
 
-#: prefs.js:120
+#: prefs.js:102
 msgid "Runs on every new session as soon as it is ready."
 msgstr "Her yeni oturumda, oturum hazır olur olmaz çalışır."
 
-#: prefs.js:127
+#: prefs.js:109
 msgid "Not set"
 msgstr "Seçilmedi"
 
-#: prefs.js:133
+#: prefs.js:115
 msgid "None"
 msgstr "Yok"
 
-#: prefs.js:145
+#: prefs.js:127
 msgid "Run the startup script automatically"
 msgstr "Başlangıç scriptini otomatik çalıştır"
 
-#: prefs.js:151
+#: prefs.js:133
 msgid "Compute units"
 msgstr "İşlem birimleri"
 
-#: prefs.js:152
+#: prefs.js:134
 msgid "A Colab runtime uses compute units until it is stopped, even when idle."
-msgstr "Bir Colab çalışma zamanı, boşta bile olsa durdurulana kadar işlem birimi harcar."
+msgstr ""
+"Bir Colab çalışma zamanı, boşta bile olsa durdurulana kadar işlem birimi "
+"harcar."
 
-#: prefs.js:154
+#: prefs.js:136
 msgid "Stop all sessions when I log out or shut down"
 msgstr "Oturumu kapatınca veya bilgisayarı kapatınca tüm oturumları durdur"
 
-#: prefs.js:155
-msgid "Runs “colab stop --all” through a small systemd user service when the desktop session ends. Not possible after a power cut or a crash."
-msgstr "Masaüstü oturumu bitince küçük bir systemd kullanıcı servisiyle “colab stop --all” çalıştırır. Elektrik kesintisi veya çökme sonrası mümkün değildir."
+#: prefs.js:137
+msgid ""
+"Runs “colab stop --all” through a small systemd user service when the "
+"desktop session ends. Not possible after a power cut or a crash."
+msgstr ""
+"Masaüstü oturumu bitince küçük bir systemd kullanıcı servisiyle “colab stop "
+"--all” çalıştırır. Elektrik kesintisi veya çökme sonrası mümkün değildir."
 
-#: prefs.js:156
+#: prefs.js:138
 msgid "Show the number of sessions in the top bar"
 msgstr "Üst çubukta oturum sayısını göster"
 
-#: prefs.js:159
+#: prefs.js:141
 msgid "Refresh every (seconds)"
 msgstr "Yenileme aralığı (saniye)"
 
-#: prefs.js:160
+#: prefs.js:142
 msgid "0: only when the menu opens."
 msgstr "0: yalnızca menü açılınca."
 
-#: prefs.js:171
+#: prefs.js:153
 msgid "General"
 msgstr "Genel"
 
@@ -154,7 +174,9 @@ msgstr "Colab Oturumları"
 
 #: ui/indicator.js:131
 msgid "No answer from colab. Not signed in yet? Use “Sign in to Google”."
-msgstr "colab yanıt vermedi. Henüz giriş yapılmadı mı? “Google’a giriş yap”ı kullanın."
+msgstr ""
+"colab yanıt vermedi. Henüz giriş yapılmadı mı? “Google’a giriş yap”ı "
+"kullanın."
 
 #: ui/indicator.js:132
 msgid "colab sessions failed"
@@ -181,8 +203,11 @@ msgid "Session creation cancelled"
 msgstr "Oturum oluşturma iptal edildi"
 
 #: ui/indicator.js:226
-msgid "If Colab already gave out the machine, it shows up as an unnamed session: stop it there."
-msgstr "Colab makineyi zaten verdiyse adsız oturum olarak görünür: oradan durdurun."
+msgid ""
+"If Colab already gave out the machine, it shows up as an unnamed session: "
+"stop it there."
+msgstr ""
+"Colab makineyi zaten verdiyse adsız oturum olarak görünür: oradan durdurun."
 
 #: ui/indicator.js:246 ui/indicator.js:251
 msgid "Cannot read the script"
@@ -212,114 +237,110 @@ msgstr "Oturumlar durdurulamadı"
 msgid "No browser link for this session"
 msgstr "Bu oturum için tarayıcı bağlantısı yok"
 
-#: ui/indicator.js:343
+#: ui/indicator.js:347
 msgid "The colab command line tool is not installed."
 msgstr "colab komut satırı aracı kurulu değil."
 
-#: ui/indicator.js:345
+#: ui/indicator.js:349
 msgid "Installation instructions"
 msgstr "Kurulum talimatları"
 
-#: ui/indicator.js:347 ui/indicator.js:403
+#: ui/indicator.js:351 ui/indicator.js:407
 msgid "Preferences"
 msgstr "Ayarlar"
 
-#: ui/indicator.js:353
+#: ui/indicator.js:357
 #, javascript-format
 msgid "%s compute units · %s per hour now"
 msgstr "%s işlem birimi · şu an saatte %s"
 
-#: ui/indicator.js:359
+#: ui/indicator.js:362
 msgid "Sign in to Google"
 msgstr "Google’a giriş yap"
 
-#: ui/indicator.js:361
-msgid "Loading sessions…"
-msgstr "Oturumlar yükleniyor…"
+#: ui/indicator.js:364
+msgid "Loading sessions"
+msgstr "Oturumlar yükleniyor"
 
-#: ui/indicator.js:363
+#: ui/indicator.js:366
 msgid "No running sessions"
 msgstr "Çalışan oturum yok"
 
-#: ui/indicator.js:371
+#: ui/indicator.js:374
 #, javascript-format
-msgid "Creating %s (%s) since %s…"
-msgstr "%s (%s) oluşturuluyor, %s’den beri…"
+msgid "Creating %s (%s), started %s"
+msgstr "%s (%s) oluşturuluyor, başlangıç %s"
 
-#: ui/indicator.js:372
+#: ui/indicator.js:376
 msgid "Cancel"
 msgstr "İptal"
 
-#: ui/indicator.js:378
+#: ui/indicator.js:382
 #, javascript-format
 msgid "New session (%s)"
 msgstr "Yeni oturum (%s)"
 
-#: ui/indicator.js:379
+#: ui/indicator.js:383
 msgid "New session with…"
 msgstr "Şununla yeni oturum…"
 
-#: ui/indicator.js:384
+#: ui/indicator.js:388
 msgid "Stop all sessions"
 msgstr "Tüm oturumları durdur"
 
-#: ui/indicator.js:387
-msgid "Refreshing…"
-msgstr "Yenileniyor…"
-
-#: ui/indicator.js:387
+#: ui/indicator.js:391
 msgid "Refresh"
 msgstr "Yenile"
 
-#: ui/indicator.js:396
+#: ui/indicator.js:400
 msgid "Open the scripts folder"
 msgstr "Script klasörünü aç"
 
-#: ui/indicator.js:412
+#: ui/indicator.js:416
 #, javascript-format
 msgid "Unnamed session · %s"
 msgstr "Adsız oturum · %s"
 
-#: ui/indicator.js:414
-msgid "stopping…"
-msgstr "durduruluyor…"
+#: ui/indicator.js:418
+msgid "stopping"
+msgstr "durduruluyor"
 
-#: ui/indicator.js:416
+#: ui/indicator.js:420
 #, javascript-format
-msgid "running %s…"
-msgstr "%s çalışıyor…"
+msgid "running %s"
+msgstr "%s çalışıyor"
 
-#: ui/indicator.js:421
+#: ui/indicator.js:428
 #, javascript-format
 msgid "Started outside this computer’s colab records (endpoint %s)."
 msgstr "Bu bilgisayarın colab kayıtları dışında başlatılmış (endpoint %s)."
 
-#: ui/indicator.js:423
+#: ui/indicator.js:430
 msgid "Open in browser"
 msgstr "Tarayıcıda aç"
 
-#: ui/indicator.js:426
+#: ui/indicator.js:433
 #, javascript-format
 msgid "Run %s"
 msgstr "%s çalıştır"
 
-#: ui/indicator.js:430
+#: ui/indicator.js:437
 msgid "running"
 msgstr "çalışıyor"
 
-#: ui/indicator.js:430
+#: ui/indicator.js:437
 msgid "done"
 msgstr "bitti"
 
-#: ui/indicator.js:430
+#: ui/indicator.js:437
 msgid "failed"
 msgstr "başarısız"
 
-#: ui/indicator.js:431
+#: ui/indicator.js:438
 #, javascript-format
 msgid "Log of %s (%s)"
 msgstr "%s kaydı (%s)"
 
-#: ui/indicator.js:434
+#: ui/indicator.js:441
 msgid "Stop"
 msgstr "Durdur"

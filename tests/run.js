@@ -2,7 +2,7 @@
 // Unit tests for the pure helpers: gjs -m tests/run.js  (no display needed)
 import System from 'system';
 import {
-    acceleratorArgs, acceleratorLabel, autostopUnit, bashCell, cleanError, isScript,
+    acceleratorArgs, acceleratorLabel, autostopUnit, bashCell, cleanError, fmt, isScript,
     newArgs, parseSessions, parseUsage, scriptArgs, sessionName, stopArgs,
 } from '../lib/cli.js';
 
@@ -57,6 +57,8 @@ eq(sessionName('gnome', d), 'gnome-1210-0405', 'session name');
 eq(sessionName('My Box!', d), 'my-box-1210-0405', 'session name sanitized');
 eq(sessionName('', d, ['colab-1210-0405']), 'colab-1210-0405-2', 'session name unique');
 
+eq(fmt('%s of %s', 1, 'b'), '1 of b', 'fmt');
+eq(fmt('%s cell', '%%bash'), '%%bash cell', 'fmt keeps args literal');
 eq(cleanError('╭─ Error ─╮\n│ Session \'x\' not found. │\n╰──────╯'), "Session 'x' not found.", 'clean error box');
 eq(cleanError("[colab] Creating session 'a'...\nHTTP 400: quota"), 'HTTP 400: quota', 'clean error progress');
 

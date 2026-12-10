@@ -41,13 +41,14 @@ export default class ColabSessionsExtension extends Extension {
         // or a startup script being run is still followed (and its
         // notification shown) after unlocking. The icon is hidden while
         // locked and there are no keybindings. disable() therefore runs only
-        // when the user turns the extension off or logs out.
+        // when the user turns the extension off (GNOME Shell does not disable
+        // extensions when it exits at log out).
         //
-        // The autostop unit is left as it is: it belongs to the preference,
-        // not to the extension being enabled (it does nothing once the
-        // extension is removed).
+        // The autostop unit goes too, without stopping any Colab session: a
+        // disabled extension stops nothing at log out. enable() puts it back.
         this._autostopIds.forEach(id => this._settings.disconnect(id));
         this._autostopIds = null;
+        disableAutostop(this.path).catch(e => console.warn(`colab-sessions: autostop: ${e.message}`));
         Main.sessionMode.disconnect(this._sessionModeId);
         this._indicator.destroy();
         this._indicator = null;

@@ -8,7 +8,7 @@ import Adw from 'gi://Adw';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {ACCELERATORS, INSTALL_COMMAND, INSTALL_URL, acceleratorLabel, isScript} from './lib/cli.js';
+import {ACCELERATORS, INSTALL_COMMAND, INSTALL_URL, acceleratorLabel, fmt, isScript} from './lib/cli.js';
 import {findColab, listFolder, logDir} from './lib/runner.js';
 
 function switchRow(settings, key, title, subtitle = '') {
@@ -44,14 +44,14 @@ function chooseFolder(window, current, done) {
 function cliGroup(settings) {
     const group = new Adw.PreferencesGroup({
         title: _('Colab command line tool'),
-        description: _('Everything goes through Google’s official colab tool, which also does the sign-in. Install it with: %s').format(INSTALL_COMMAND),
+        description: fmt(_('Everything goes through Google’s official colab tool, which also does the sign-in. Install it with: %s'), INSTALL_COMMAND),
     });
     const status = new Adw.ActionRow({title: _('Status')});
     const link = new Gtk.LinkButton({uri: INSTALL_URL, label: _('Instructions'), valign: Gtk.Align.CENTER});
     status.add_suffix(link);
     const sync = () => {
         const path = findColab(settings.get_string('colab-path'));
-        status.subtitle = path ? _('Found: %s').format(path) : _('Not found');
+        status.subtitle = path ? fmt(_('Found: %s'), path) : _('Not found');
         link.visible = !path;
     };
     settings.connect('changed::colab-path', sync);
@@ -83,7 +83,7 @@ function newSessionGroup(settings) {
 function scriptsGroup(settings, window) {
     const group = new Adw.PreferencesGroup({
         title: _('Scripts'),
-        description: _('.py and .ipynb files run with “colab exec”, .sh files as a %s cell. The output is saved in %s and opened from the menu.').format('%%bash', logDir()),
+        description: fmt(_('.py and .ipynb files run with “colab exec”, .sh files as a %s cell. The output is saved in %s and opened from the menu.'), '%%bash', logDir()),
     });
 
     const folderRow = new Adw.ActionRow({title: _('Scripts folder')});

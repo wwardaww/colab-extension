@@ -79,8 +79,8 @@ The notebook has to be on your computer: the colab tool cannot list or run noteb
 
 GNOME Shell has no reliable hook for extensions at log out or power off, so the extension installs a tiny systemd user unit, `~/.config/systemd/user/colab-sessions-autostop.service`. It is "active" while your desktop session runs (`PartOf=graphical-session.target`). When the session ends (log out, restart, shut down), systemd stops it, which runs `colab stop --all` while the network and the keyring are still up.
 
-- Turning the option off removes the unit without stopping anything.
-- If the extension is removed, the unit does nothing.
+- Turning the option off, or disabling the extension, removes the unit without stopping anything; enabling it again puts the unit back.
+- If the extension is deleted while enabled, the unit does nothing.
 - It cannot help after a power cut, a crash or a hard reset: Colab then keeps the runtime until its own limit.
 
 ## Privacy
@@ -116,6 +116,10 @@ scripts/update-po.sh                      # refresh po/colabsessions.pot and the
 Testing the extension: on GNOME 45–48 use `dbus-run-session -- gnome-shell --nested --wayland`; on 49+ nested mode is gone, use `dbus-run-session -- gnome-shell --devkit --wayland` or a VM. Set the colab path in Preferences to a fake script to try the menu without using compute units.
 
 Releasing to extensions.gnome.org: see [docs/RELEASE.md](docs/RELEASE.md).
+
+## Support
+
+If the extension saves you compute units, you can support its development on [GitHub Sponsors](https://github.com/sponsors/wwardaww).
 
 ## License
 

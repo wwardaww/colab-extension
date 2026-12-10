@@ -15,7 +15,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
     ACCELERATORS, INSTALL_COMMAND, INSTALL_URL, acceleratorLabel, bashCell, cleanError,
-    isScript, newArgs, parseSessions, parseUsage, scriptArgs, sessionName, stopArgs,
+    fmt, isScript, newArgs, parseSessions, parseUsage, scriptArgs, sessionName, stopArgs,
 } from '../lib/cli.js';
 import {ColabNotFoundError, Runner, listFolder, logDir, readFile} from '../lib/runner.js';
 
@@ -327,8 +327,12 @@ class Indicator extends PanelMenu.Button {
 
     // --- menu --------------------------------------------------------------
 
-    _addInfo(text) {
-        const item = new PopupMenu.PopupMenuItem(text, {reactive: false, can_focus: false});
+    /** A line of text, with a status icon instead of a symbol in the text. */
+    _addInfo(text, iconName = null) {
+        const params = {reactive: false, can_focus: false};
+        const item = iconName
+            ? new PopupMenu.PopupImageMenuItem(text, iconName, params)
+            : new PopupMenu.PopupMenuItem(text, params);
         item.label.clutter_text.line_wrap = true;
         this.menu.addMenuItem(item);
         return item;
@@ -350,15 +354,14 @@ class Indicator extends PanelMenu.Button {
 
         if (this._usage?.balance !== null && this._usage?.balance !== undefined) {
             const rate = this._usage.rate ?? 0;
-            this._addInfo(_('%s compute units · %s per hour now')
-                .format(this._usage.balance.toFixed(1), rate.toFixed(2)));
+            this._addInfo(fmt(_('%s compute units · %s per hour now'), this._usage.balance.toFixed(1), rate.toFixed(2)));
         }
 
         if (this._error) {
-            this._addInfo(this._error);
+            this._addInfo(this._error, 'dialog-warning-symbolic');
             this.menu.addAction(_('Sign in to Google'), () => this._signIn());
         } else if (!this._loaded) {
-            this._addInfo(_('Loading sessions…'));
+            this._addInfo(_('Loading sessions'), 'content-loading-symbolic');
         } else if (!this._sessions.length && !this._creating.size) {
             this._addInfo(_('No running sessions'));
         }
@@ -368,14 +371,15 @@ class Indicator extends PanelMenu.Button {
 
         for (const [name, entry] of this._creating) {
             const item = new PopupMenu.PopupSubMenuMenuItem(
-                _('Creating %s (%s) since %s…').format(name, acceleratorLabel(entry.accelerator), timeLabel(entry.since)));
+                fmt(_('Creating %s (%s), started %s'), name, acceleratorLabel(entry.accelerator), timeLabel(entry.since)), true);
+            item.icon.icon_name = 'content-loading-symbolic';
             item.menu.addAction(_('Cancel'), () => this._cancelCreate(name));
             this.menu.addMenuItem(item);
         }
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const acc = this._settings.get_string('default-accelerator');
-        this.menu.addAction(_('New session (%s)').format(acceleratorLabel(acc)), () => this._newSession(acc));
+        this.menu.addAction(fmt(_('New session (%s)'), acceleratorLabel(acc)), () => this._newSession(acc));
         const other = new PopupMenu.PopupSubMenuMenuItem(_('New session with…'));
         for (const a of ACCELERATORS)
             other.menu.addAction(acceleratorLabel(a), () => this._newSession(a));
@@ -384,7 +388,7 @@ class Indicator extends PanelMenu.Button {
             this.menu.addAction(_('Stop all sessions'), () => this._stopAll());
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        const refresh = this.menu.addAction(this._refreshing ? _('Refreshing…') : _('Refresh'), () => {
+        const refresh = this.menu.addAction(_('Refresh'), () => {
             this._paused = false;
             this._refresh(true);
         });
@@ -409,26 +413,29 @@ class Indicator extends PanelMenu.Button {
         const job = s.name ? this._scripts.get(s.name) : null;
         let title = s.name
             ? `${s.name} · ${s.hardware}`
-            : _('Unnamed session · %s').format(s.hardware);
+            : fmt(_('Unnamed session · %s'), s.hardware);
         if (stopping)
-            title += ` · ${_('stopping…')}`;
+            title += ` · ${_('stopping')}`;
         else if (job?.running)
-            title += ` · ${_('running %s…').format(job.script)}`;
+            title += ` · ${fmt(_('running %s'), job.script)}`;
 
-        const item = new PopupMenu.PopupSubMenuMenuItem(title);
+        const busy = stopping || job?.running;
+        const item = new PopupMenu.PopupSubMenuMenuItem(title, busy);
+        if (busy)
+            item.icon.icon_name = 'content-loading-symbolic';
         const sub = item.menu;
         if (!s.name)
-            this._addSubInfo(sub, _('Started outside this computer’s colab records (endpoint %s).').format(s.endpoint));
+            this._addSubInfo(sub, fmt(_('Started outside this computer’s colab records (endpoint %s).'), s.endpoint));
         if (s.name && !stopping) {
             sub.addAction(_('Open in browser'), () => this._openInBrowser(s.name));
             for (const file of this._scriptFiles) {
                 const folder = this._settings.get_string('scripts-folder');
-                sub.addAction(_('Run %s').format(file), () => this._runScript(s.name, GLib.build_filenamev([folder, file])));
+                sub.addAction(fmt(_('Run %s'), file), () => this._runScript(s.name, GLib.build_filenamev([folder, file])));
             }
         }
         if (job) {
             const state = job.running ? _('running') : job.status === 0 ? _('done') : _('failed');
-            sub.addAction(_('Log of %s (%s)').format(job.script, state), () => openUri(Gio.File.new_for_path(job.logPath).get_uri()));
+            sub.addAction(fmt(_('Log of %s (%s)'), job.script, state), () => openUri(Gio.File.new_for_path(job.logPath).get_uri()));
         }
         if (!stopping)
             sub.addAction(_('Stop'), () => this._stop(s));
