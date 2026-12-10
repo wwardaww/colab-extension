@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GJS and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gjs libglib2.0-bin gettext zip systemd
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint
+        run: |
+          npm install --no-audit --no-fund
+          npx eslint .
+
+      - name: Legacy (GNOME 42-44) conversion
+        run: python3 scripts/make-legacy.py --check
+
+      - name: Unit tests
+        run: gjs -m tests/run.js
+
+      - name: Check schema and translations
+        run: |
+          mkdir -p /tmp/schemas && glib-compile-schemas --strict --targetdir=/tmp/schemas schemas
+          for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
+
+      - name: Build the zips
+        run: scripts/build.sh legacy modern ubuntu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-zips
+          path: dist/*.zip

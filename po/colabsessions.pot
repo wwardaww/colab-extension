@@ -1,0 +1,340 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the colabsessions package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: colabsessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 04:41+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: prefs.js:34 prefs.js:47 prefs.js:107
+msgid "Scripts folder"
+msgstr ""
+
+#: prefs.js:64
+msgid "Colab command line tool"
+msgstr ""
+
+#: prefs.js:65
+#, javascript-format
+msgid ""
+"Everything goes through Google’s official colab tool, which also does the "
+"sign-in. Install it with: %s"
+msgstr ""
+
+#: prefs.js:67
+msgid "Status"
+msgstr ""
+
+#: prefs.js:68
+msgid "Instructions"
+msgstr ""
+
+#: prefs.js:72
+#, javascript-format
+msgid "Found: %s"
+msgstr ""
+
+#: prefs.js:72
+msgid "Not found"
+msgstr ""
+
+#: prefs.js:78
+msgid "Path"
+msgstr ""
+
+#: prefs.js:78
+msgid "Leave empty to find it automatically."
+msgstr ""
+
+#: prefs.js:83
+msgid "New sessions"
+msgstr ""
+
+#: prefs.js:86
+msgid "CPU (no accelerator)"
+msgstr ""
+
+#: prefs.js:88
+msgid "Hardware for one-click sessions"
+msgstr ""
+
+#: prefs.js:89
+msgid ""
+"“New session with…” in the menu offers the others. Availability depends on "
+"your Colab plan."
+msgstr ""
+
+#: prefs.js:96
+msgid "High-RAM machine"
+msgstr ""
+
+#: prefs.js:96
+msgid "Needs Colab Pro or Pro+."
+msgstr ""
+
+#: prefs.js:97
+msgid "Name prefix"
+msgstr ""
+
+#: prefs.js:97
+msgid "Sessions are named like prefix-MMDD-HHMM."
+msgstr ""
+
+#: prefs.js:103
+msgid "Scripts"
+msgstr ""
+
+#: prefs.js:104
+#, javascript-format
+msgid ""
+".py and .ipynb files run with “colab exec”, .sh files as a %s cell. The "
+"output is saved in %s and opened from the menu."
+msgstr ""
+
+#: prefs.js:108
+msgid "Choose…"
+msgstr ""
+
+#: prefs.js:119
+msgid "Startup script"
+msgstr ""
+
+#: prefs.js:120
+msgid "Runs on every new session as soon as it is ready."
+msgstr ""
+
+#: prefs.js:127
+msgid "Not set"
+msgstr ""
+
+#: prefs.js:133
+msgid "None"
+msgstr ""
+
+#: prefs.js:145
+msgid "Run the startup script automatically"
+msgstr ""
+
+#: prefs.js:151
+msgid "Compute units"
+msgstr ""
+
+#: prefs.js:152
+msgid "A Colab runtime uses compute units until it is stopped, even when idle."
+msgstr ""
+
+#: prefs.js:154
+msgid "Stop all sessions when I log out or shut down"
+msgstr ""
+
+#: prefs.js:155
+msgid ""
+"Runs “colab stop --all” through a small systemd user service when the "
+"desktop session ends. Not possible after a power cut or a crash."
+msgstr ""
+
+#: prefs.js:156
+msgid "Show the number of sessions in the top bar"
+msgstr ""
+
+#: prefs.js:159
+msgid "Refresh every (seconds)"
+msgstr ""
+
+#: prefs.js:160
+msgid "0: only when the menu opens."
+msgstr ""
+
+#: prefs.js:171
+msgid "General"
+msgstr ""
+
+#: ui/indicator.js:39 ui/indicator.js:56 ui/indicator.js:176
+#: ui/indicator.js:182 ui/indicator.js:324
+msgid "Colab Sessions"
+msgstr ""
+
+#: ui/indicator.js:131
+msgid "No answer from colab. Not signed in yet? Use “Sign in to Google”."
+msgstr ""
+
+#: ui/indicator.js:132
+msgid "colab sessions failed"
+msgstr ""
+
+#: ui/indicator.js:176
+msgid "Finish the Google sign-in in your browser."
+msgstr ""
+
+#: ui/indicator.js:180
+msgid "Sign-in did not finish"
+msgstr ""
+
+#: ui/indicator.js:211
+msgid "Colab session ready"
+msgstr ""
+
+#: ui/indicator.js:214
+msgid "Could not create the Colab session"
+msgstr ""
+
+#: ui/indicator.js:225
+msgid "Session creation cancelled"
+msgstr ""
+
+#: ui/indicator.js:226
+msgid ""
+"If Colab already gave out the machine, it shows up as an unnamed session: "
+"stop it there."
+msgstr ""
+
+#: ui/indicator.js:246 ui/indicator.js:251
+msgid "Cannot read the script"
+msgstr ""
+
+#: ui/indicator.js:272
+msgid "Script finished"
+msgstr ""
+
+#: ui/indicator.js:274
+msgid "Script failed"
+msgstr ""
+
+#: ui/indicator.js:274
+msgid "see the log in the menu"
+msgstr ""
+
+#: ui/indicator.js:285 ui/indicator.js:287
+msgid "Could not stop the session"
+msgstr ""
+
+#: ui/indicator.js:303 ui/indicator.js:307
+msgid "Could not stop the sessions"
+msgstr ""
+
+#: ui/indicator.js:322
+msgid "No browser link for this session"
+msgstr ""
+
+#: ui/indicator.js:343
+msgid "The colab command line tool is not installed."
+msgstr ""
+
+#: ui/indicator.js:345
+msgid "Installation instructions"
+msgstr ""
+
+#: ui/indicator.js:347 ui/indicator.js:403
+msgid "Preferences"
+msgstr ""
+
+#: ui/indicator.js:353
+#, javascript-format
+msgid "%s compute units · %s per hour now"
+msgstr ""
+
+#: ui/indicator.js:359
+msgid "Sign in to Google"
+msgstr ""
+
+#: ui/indicator.js:361
+msgid "Loading sessions…"
+msgstr ""
+
+#: ui/indicator.js:363
+msgid "No running sessions"
+msgstr ""
+
+#: ui/indicator.js:371
+#, javascript-format
+msgid "Creating %s (%s) since %s…"
+msgstr ""
+
+#: ui/indicator.js:372
+msgid "Cancel"
+msgstr ""
+
+#: ui/indicator.js:378
+#, javascript-format
+msgid "New session (%s)"
+msgstr ""
+
+#: ui/indicator.js:379
+msgid "New session with…"
+msgstr ""
+
+#: ui/indicator.js:384
+msgid "Stop all sessions"
+msgstr ""
+
+#: ui/indicator.js:387
+msgid "Refreshing…"
+msgstr ""
+
+#: ui/indicator.js:387
+msgid "Refresh"
+msgstr ""
+
+#: ui/indicator.js:396
+msgid "Open the scripts folder"
+msgstr ""
+
+#: ui/indicator.js:412
+#, javascript-format
+msgid "Unnamed session · %s"
+msgstr ""
+
+#: ui/indicator.js:414
+msgid "stopping…"
+msgstr ""
+
+#: ui/indicator.js:416
+#, javascript-format
+msgid "running %s…"
+msgstr ""
+
+#: ui/indicator.js:421
+#, javascript-format
+msgid "Started outside this computer’s colab records (endpoint %s)."
+msgstr ""
+
+#: ui/indicator.js:423
+msgid "Open in browser"
+msgstr ""
+
+#: ui/indicator.js:426
+#, javascript-format
+msgid "Run %s"
+msgstr ""
+
+#: ui/indicator.js:430
+msgid "running"
+msgstr ""
+
+#: ui/indicator.js:430
+msgid "done"
+msgstr ""
+
+#: ui/indicator.js:430
+msgid "failed"
+msgstr ""
+
+#: ui/indicator.js:431
+#, javascript-format
+msgid "Log of %s (%s)"
+msgstr ""
+
+#: ui/indicator.js:434
+msgid "Stop"
+msgstr ""
