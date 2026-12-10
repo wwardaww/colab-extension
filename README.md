@@ -1,6 +1,6 @@
 # Colab Sessions for GNOME
 
-Your Google Colab runtimes in the GNOME top bar, on Ubuntu 22.04, 24.04 and 26.04 and any distribution with GNOME 42 to 50.
+Your Google Colab runtimes in the GNOME top bar, on Ubuntu 24.04 and 26.04 and any distribution with GNOME 45 to 50.
 
 Click the cloud icon in the top bar: you see your running sessions, their hardware and your compute unit balance. Start a new session with one click, stop one or all of them, and let a startup script from your own scripts folder set up every new session. When you log out or shut down, all sessions are stopped, so a forgotten runtime does not burn compute units overnight.
 
@@ -23,20 +23,14 @@ uv tool install google-colab-cli
 colab sessions                                     # first run: sign in with Google in the browser
 ```
 
-It needs Python 3.12 or later; `uv` downloads one when the system has an older one (Ubuntu 22.04 has 3.10). If you skip the sign-in here, the extension's menu offers **Sign in to Google**.
+It needs Python 3.12 or later; `uv` downloads one if the system has an older one. If you skip the sign-in here, the extension's menu offers **Sign in to Google**.
 
 ### 2. The extension
 
-**From a release zip:**
-
-| Ubuntu | GNOME Shell | Zip |
-|---|---|---|
-| 22.04 LTS | 42 | `colab-sessions-legacy.zip` (GNOME 42–44) |
-| 24.04 LTS | 46 | `colab-sessions-modern.zip` (GNOME 45–50) |
-| 26.04 LTS | 50 | `colab-sessions-modern.zip` (GNOME 45–50) |
+**From a release zip:** `colab-sessions.zip` works on GNOME 45 to 50 (Ubuntu 24.04 LTS with GNOME 46, Ubuntu 26.04 LTS with GNOME 50). GNOME 44 and older (Ubuntu 22.04) are not supported.
 
 ```bash
-gnome-extensions install --force colab-sessions-modern.zip   # or -legacy on 22.04
+gnome-extensions install --force colab-sessions.zip
 # log out and back in (Wayland), or Alt+F2 → r (X11)
 gnome-extensions enable colabsessions@arda.com
 ```
@@ -46,13 +40,13 @@ gnome-extensions enable colabsessions@arda.com
 ```bash
 DIR=~/.local/share/gnome-shell/extensions/colabsessions@arda.com
 rm -rf "$DIR" && mkdir -p "$DIR"
-unzip -q colab-sessions-modern.zip -d "$DIR"   # or -legacy on 22.04
+unzip -q colab-sessions.zip -d "$DIR"
 glib-compile-schemas "$DIR/schemas"
 # log out and back in (Wayland), or Alt+F2 → r (X11)
 gnome-extensions enable colabsessions@arda.com
 ```
 
-**From source:** `scripts/install-local.sh` builds and installs the right zip for your GNOME version.
+**From source:** `scripts/install-local.sh` builds and installs the zip.
 
 ## Features
 
@@ -99,26 +93,23 @@ GNOME Shell has no reliable hook for extensions at log out or power off, so the 
 ## How it is built
 
 ```
-extension.js, prefs.js, metadata.json   GNOME 45-50 sources (ESM)
+extension.js, prefs.js, metadata.json   the extension (ESM, GNOME 45-50)
 lib/cli.js         pure helpers: colab arguments, output parsers, the systemd unit text
 lib/runner.js      runs the colab tool asynchronously (Gio.Subprocess), lists the scripts folder
 lib/autostop.js    installs and removes the systemd user unit
 ui/indicator.js    the top bar icon and menu
 schemas/  po/  data/icons/  docs/
-scripts/           build.sh, install-local.sh, make-legacy.py, update-po.sh
+scripts/           build.sh, install-local.sh, update-po.sh
 ```
-
-One source tree, like the AI Assistant extension: for GNOME 42–44 the zip gets the same sources converted to legacy `imports.*` by `scripts/make-legacy.py` when it is built.
 
 ## Development
 
 ```bash
 gjs -m tests/run.js                       # unit tests (no display needed)
 npm install && npx eslint .               # lint
-python3 scripts/make-legacy.py --check    # the GNOME 42-44 conversion works
-scripts/build.sh                          # both zips into dist/
-scripts/build.sh ubuntu                   # one zip per Ubuntu release, for extensions.gnome.org
-scripts/install-local.sh                  # install the right zip for this machine
+scripts/build.sh                          # dist/colab-sessions.zip (GNOME 45-50)
+scripts/build.sh ubuntu                   # one zip per Ubuntu release (24.04, 26.04), for extensions.gnome.org
+scripts/install-local.sh                  # build and install it on this machine
 scripts/update-po.sh                      # refresh po/colabsessions.pot and the .po files
 ```
 

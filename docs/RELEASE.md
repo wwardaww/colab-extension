@@ -16,15 +16,16 @@ scripts/build.sh ubuntu
 
 Upload these one after another, in this order, as separate versions; EGO serves each user the one whose `shell-version` matches:
 
-1. `dist/colab-sessions-ubuntu-22.04-gnome-42-44.zip` (version-name `1.0.0 u22`)
-2. `dist/colab-sessions-ubuntu-24.04-gnome-45-49.zip` (`1.0.0 u24`)
-3. `dist/colab-sessions-ubuntu-26.04-gnome-50.zip` (`1.0.0 u26`)
+1. `dist/colab-sessions-ubuntu-24.04-gnome-45-49.zip` (version-name `1.0.0 u24`)
+2. `dist/colab-sessions-ubuntu-26.04-gnome-50.zip` (`1.0.0 u26`)
+
+GNOME 44 and older (Ubuntu 22.04) are not supported.
 
 The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `version-name` comes from `metadata.json`; bump it and add a section to `CHANGES.md` for a new version.
 
 ## Before uploading
 
-1. `npx eslint .`, `gjs -m tests/run.js`, `python3 scripts/make-legacy.py --check` (CI runs these).
+1. `npx eslint .` and `gjs -m tests/run.js` (CI runs these).
 2. Install each zip on a real session and click through: the list, a CPU session started and stopped, a startup script, Preferences, the autostop toggle (`systemctl --user status colab-sessions-autostop.service` appears and disappears), lock and unlock, disable.
 3. `journalctl -f -o cat /usr/bin/gnome-shell` shows no errors from the extension.
 

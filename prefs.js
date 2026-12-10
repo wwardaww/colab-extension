@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Preferences. Uses only widgets that libadwaita 1.1 (Ubuntu 22.04) has:
-// no EntryRow, SwitchRow or SpinRow.
+// Preferences. Plain ActionRows with suffix widgets, which every
+// libadwaita from GNOME 45 to 50 has.
 
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
@@ -28,35 +28,17 @@ function entryRow(settings, key, title, subtitle = '', placeholder = '') {
     return row;
 }
 
-// Gtk.FileDialog is GTK 4.10+ (Ubuntu 24.04); 22.04 has GTK 4.6.
 function chooseFolder(window, current, done) {
-    if (Gtk.FileDialog) {
-        const dialog = new Gtk.FileDialog({title: _('Scripts folder'), modal: true});
-        if (current)
-            dialog.initial_folder = Gio.File.new_for_path(current);
-        dialog.select_folder(window, null, (d, res) => {
-            try {
-                done(d.select_folder_finish(res)?.get_path() ?? null);
-            } catch {
-                // cancelled
-            }
-        });
-        return;
-    }
-    const chooser = new Gtk.FileChooserNative({
-        title: _('Scripts folder'),
-        action: Gtk.FileChooserAction.SELECT_FOLDER,
-        transient_for: window,
-        modal: true,
-    });
+    const dialog = new Gtk.FileDialog({title: _('Scripts folder'), modal: true});
     if (current)
-        chooser.set_current_folder(Gio.File.new_for_path(current));
-    chooser.connect('response', (c, response) => {
-        if (response === Gtk.ResponseType.ACCEPT)
-            done(c.get_file()?.get_path() ?? null);
-        c.destroy();
+        dialog.initial_folder = Gio.File.new_for_path(current);
+    dialog.select_folder(window, null, (d, res) => {
+        try {
+            done(d.select_folder_finish(res)?.get_path() ?? null);
+        } catch {
+            // cancelled
+        }
     });
-    chooser.show();
 }
 
 function cliGroup(settings) {

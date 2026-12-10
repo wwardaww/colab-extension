@@ -26,9 +26,6 @@ jobs:
           npm install --no-audit --no-fund
           npx eslint .
 
-      - name: Legacy (GNOME 42-44) conversion
-        run: python3 scripts/make-legacy.py --check
-
       - name: Unit tests
         run: gjs -m tests/run.js
 
@@ -38,7 +35,7 @@ jobs:
           for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
 
       - name: Build the zips
-        run: scripts/build.sh legacy modern ubuntu
+        run: scripts/build.sh modern ubuntu
 
       - uses: actions/upload-artifact@v4
         with:
