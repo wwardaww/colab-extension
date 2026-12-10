@@ -8,6 +8,8 @@
 | Settings schema | `org.gnome.shell.extensions.colabsessions` |
 | Gettext domain | `colabsessions` |
 
+**Logo on the extension page:** upload `docs/logo/colab-sessions-logo-256.png` as the extension icon on extensions.gnome.org (SVG master: `docs/logo/colab-sessions-logo.svg`, 512 px: `docs/logo/colab-sessions-logo-512.png`). The name and logo use no Google marks.
+
 ## Build
 
 ```sh

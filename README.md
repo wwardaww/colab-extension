@@ -1,5 +1,7 @@
 # Colab Sessions for GNOME
 
+<img src="docs/logo/colab-sessions-logo-256.png" alt="Colab Sessions logo" width="128" align="right">
+
 Your Google Colab runtimes in the GNOME top bar, on Ubuntu 24.04 and 26.04 and any distribution with GNOME 45 to 50.
 
 Click the cloud icon in the top bar: you see your running sessions, their hardware and your compute unit balance. Start a new session with one click, stop one or all of them, and let a startup script from your own scripts folder set up every new session. When you log out or shut down, all sessions are stopped, so a forgotten runtime does not burn compute units overnight.
