@@ -1,5 +1,5 @@
 {
-  "name": "gnome-colab-sessions",
+  "name": "colab-extension",
   "private": true,
   "type": "module",
   "description": "Dev tooling only (lint). The extension itself has no npm dependencies.",
