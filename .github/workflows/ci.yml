@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, rewrite]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GJS and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gjs libglib2.0-bin gettext zip dpkg-dev dbus
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint
+        run: |
+          npm install --no-audit --no-fund
+          npx eslint .
+
+      - name: App unit tests
+        run: gjs -m tests/run.js
+
+      - name: App D-Bus test (fake colab, private bus)
+        run: tests/service-test.sh
+
+      - name: Build the app and the extension zips
+        run: |
+          scripts/build-app.sh
+          scripts/build.sh modern ubuntu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colab-sessions
+          path: |
+            dist/*.zip
+            dist/*.deb
+            dist/*.tar.gz
+            dist/install.sh
+
+  # Every push to main publishes the GitHub release (marked latest) with the
+  # files built above; install.sh downloads the app from there.
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: colab-sessions
+          path: dist
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish-release.sh

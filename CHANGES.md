@@ -1,5 +1,10 @@
 # Changes
 
+## 2.0.0
+
+- New: the Colab Sessions app (`app/`), a small D-Bus service that does the work the extension did before: running Google's colab tool, the session list, creating and stopping sessions, scripts, settings and the stop at log out. Installed with `install.sh` or the .deb from the GitHub release.
+- The extension only shows the app's state and calls it over D-Bus.
+
 ## 1.0.0
 
 First version.
