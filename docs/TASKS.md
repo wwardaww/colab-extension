@@ -1,87 +1,123 @@
-# Colab Sessions: el ile yazım görev listesi
+# Colab Sessions: eklentiyi elden geçirme görevleri
 
-Eklentinin kodunu Arda yazar, Claude kod yazmaz. Claude her görevi izole bir GNOME Shell'de (headless, senin ayarlarına dokunmadan) test eder. Hata bulursa sebebini ve hangi satırda olduğunu söyler.
+Eski eklenti kodu yerinde duruyor: `extension.js`, `prefs.js`, `metadata.json`, `ui/indicator.js`, `lib/`, `schemas/`, `po/`. Sen bu dosyaları kendin düzenleyeceksin, Claude eklenti koduna dokunmaz. Her görevden sonra commit at ve "E3 hazır" gibi yaz. Claude izole bir GNOME Shell'de (senin ayarlarına dokunmadan) test eder, hata varsa sebebini ve satırını söyler.
 
-Her görev tek başına test edilebilecek kadar küçük tutuldu. Bir görevi bitirince commit at ve "T3 hazır" gibi yaz, test edeyim.
+**Değişen tek büyük şey şu:** Eklentinin içindeki iş mantığı yeni uygulamaya (`app/`) taşındı. Colab'ı çağırmak, session listesini tutmak, script çalıştırmak, ayarlar ve kapanışta durdurma artık uygulamanın işi. Eklenti sadece D-Bus üzerinden uygulamaya sorar, gelen cevabı gösterir ve uygulamanın metotlarını çağırır. Arayüzün tamamı [docs/DBUS.md](DBUS.md) dosyasında.
 
-**Kural (EGO, "AI-generated" maddesi):** Her satırı açıklayabilmen gerekiyor. Gereksiz kod, LLM'e yazılmış gibi duran yorumlar, var olmayan API'ler ve tutarsız stil reddedilme sebebi. Kısa ve sade yaz.
+**Neden?** Reviewer iki şey söyledi. Birincisi, kod yapay zekâ ile yazılmış gibi duruyor. İkincisi, mantık eklentiden çıkıp D-Bus ile konuşan bir uygulamaya taşınmalı. İkincisi `app/` ile çözüldü. Birincisi için de her satırı kendin gözden geçirip sadeleştireceksin: gereksiz kontrolleri, LLM'e yazılmış gibi duran uzun yorumları ve kullanılmayan kodu sileceksin. Her satırı açıklayabilmen gerekiyor.
 
 Okunacaklar:
 - Review kuralları: https://gjs.guide/extensions/review-guidelines/review-guidelines.html
 - Best practices: https://gjs.guide/extensions/review-guidelines/best-practices.html
-- Başlangıç: https://gjs.guide/extensions/development/creating.html
+- D-Bus (GJS): https://gjs.guide/guides/gio/dbus.html
 
 ---
 
-## Arka uç seçiminden bağımsız görevler
+### E0: Geliştirme ortamı
+- `colab` klasörünü VS Code'da aç, `rewrite` dalında çalışacaksın.
+- Şu an `~/.local/share/gnome-shell/extensions/colabsessions@arda.com` içinde eski zip'in bir kopyası var. Onu sil, yerine `colab` klasörüne bir link (`ln -s`) koy. Böylece her düzenleme doğrudan etkili olur.
+- Uygulamayı geliştirme sırasında sahte colab ile çalıştır, böylece CU harcamazsın:
+  `COLAB_SESSIONS_COLAB=$PWD/tests/fake-colab gjs -m app/main.js`
+- Sen X11 kullanıyorsun: değişiklikten sonra Alt+F2 → `r`. Loglar için: `journalctl -f -o cat /usr/bin/gnome-shell`
 
-### T0: Geliştirme ortamı
-- `colab` klasörünü VS Code ile aç. `rewrite` dalındasın, eski kod `v1-ai-draft` dalında duruyor ama oradan kopyalama.
-- Eklenti klasörünü `extension/` olarak aç. İçeriği `~/.local/share/gnome-shell/extensions/colabsessions@arda.com` altına link (`ln -s`) ile bağla. Böylece her değişiklikte kopyalamana gerek kalmaz.
-- Sen X11 kullanıyorsun: değişiklikten sonra Alt+F2 → `r`.
-- Loglar için: `journalctl -f -o cat /usr/bin/gnome-shell`
-- Kaynak: https://gjs.guide/extensions/development/debugging.html
+**Test:** `gdbus introspect --session --dest io.github.wwardaww.ColabSessions --object-path /io/github/wwardaww/ColabSessions` arayüzü listeliyor.
 
-**Bitti sayılması için:** Henüz kod yok, sadece klasör ve link hazır.
+### E1: metadata.json
+- `session-modes` satırını sil. Artık kilit ekranında bir şeyi takip etmemiz gerekmiyor, takibi uygulama yapıyor. Kural da diyor ki sadece `user` modu kullanılıyorsa bu anahtar olmamalı.
+- `settings-schema` satırını sil, çünkü ayarlar artık uygulamada (bkz. E8).
+- `description`'ı yeniden yaz. Eklentinin artık komut çalıştırmadığını ve systemd servisi kurmadığını, bunların hepsini kullanıcının kendisinin kurduğu "Colab Sessions" uygulamasının yaptığını, uygulamanın da Google'ın `colab` aracını kullandığını anlat. Kısa tut.
+- `url` ve `donations` kalsın.
 
-### T1: metadata.json
-- Alanlar: `uuid` (`colabsessions@arda.com`, EGO'da kalsın diye aynısı), `name`, `description`, `shell-version` (`45`'ten `50`'ye kadar), `url` (`https://github.com/wwardaww/colab-extension`).
-- Ayarlar şeması kullanacaksan `settings-schema` ekle. Kullanmayacaksan ekleme.
-- `session-modes` **koyma**: kilit ekranında çalışmamıza gerek yok, kural sadece `user` modu kullanılıyorsa bu anahtarın olmamasını istiyor.
-- `version` alanını koyma, onu EGO atıyor.
-- `donations` alanını istersen `{"github": "wwardaww"}` olarak ekle.
-- Kaynak: https://gjs.guide/extensions/overview/anatomy.html#metadata-json-required
+**Test:** `gnome-extensions info colabsessions@arda.com` hatasız.
 
-**Test:** `gnome-extensions info colabsessions@arda.com` eklentiyi görüyor.
+### E2: extension.js'i sadeleştir
+- Kapanışta durdurma (autostop) ile ilgili her şeyi sil: `lib/autostop.js` ve `findColab` importları, `_autostopIds`, `_syncAutostop`, `disableAutostop` çağrısı. Bunu artık uygulama yapıyor (`StopOnLogout` ayarı).
+- `Main.sessionMode` bağlantısını, `_syncVisible`'ı ve `disable()` içindeki unlock-dialog yorumunu sil, çünkü E1'de kilit ekranı modunu kaldırdık.
+- `this.getSettings()` artık gerekmiyor (E8).
+- Kalan kısım: `enable()` indicator'ı oluşturup panele koyar, `disable()` de onu yok eder. O kadar.
 
-### T2: Üst çubuk ikonu (extension.js)
-- `Extension`'dan türeyen bir sınıf yaz. `enable()` içinde `PanelMenu.Button` oluştur, ikonu ekle, `Main.panel.addToStatusArea` ile panele koy. `disable()` içinde `destroy()` et ve referansı `null` yap.
-- İkon dosyası: `data/icons/hicolor/scalable/apps/colab-sessions-symbolic.svg`. Bunu `extension/` altına taşı. `this.path` ile yolunu kur, `Gio.icon_new_for_string` ile `St.Icon` yap.
-- Constructor'da ya da modül seviyesinde GObject oluşturma. Her şey `enable()` içinde başlamalı.
-- Kaynak: https://gjs.guide/extensions/topics/extension.html, https://gjs.guide/extensions/topics/popup-menu.html (panel butonu örneği: https://gjs.guide/extensions/development/creating.html)
+**Test:** İkon çıkıyor, disable edince kayboluyor. Menü henüz eski haliyle çalışıyor olabilir, sorun değil.
 
-**Test:** İkon çıkıyor. `gnome-extensions disable` yapınca kayboluyor. Logda hata yok.
+### E3: D-Bus proxy (ui/indicator.js)
+- Uygulamaya bağlanan bir proxy oluştur: `Gio.DBusProxy.makeProxyWrapper(xml)` kullan. XML'i `app/io.github.wwardaww.ColabSessions1.xml` dosyasından al ve eklentide bir string olarak tut (ör. yeni bir `dbus.js` dosyasında). Shell içinde dosyayı senkron okuma.
+- Proxy'yi indicator içinde **async** oluştur (callback'li constructor). `DO_NOT_AUTO_START` bayrağını koyma, böylece uygulama otomatik başlar.
+- `g-properties-changed` sinyaline bağlan ve `destroy()` içinde bağlantıyı kopar.
+- Bu görevde eski `Runner` kodu dursun. Sadece `proxy.Status` değerini geçici olarak logla.
+- Kaynak: https://gjs.guide/guides/gio/dbus.html#high-level-proxies
 
-### T3: Menü iskeleti (sabit veriyle)
-- Kendi `PanelMenu.Button` alt sınıfını ayrı bir dosyaya taşı (ör. `indicator.js`). `GObject.registerClass`'a **açık bir `GTypeName`** ver (ör. `ColabSessionsIndicator`). Vermezsen AI Assistant'la çakışıyor, geçen sefer bu yüzden hata almıştık.
-- Menüye şu öğeleri koy: bir bilgi satırı ("No running sessions"), ayraç, "New session", "New session with…" alt menüsü (CPU, T4, L4, G4, H100, A100, TPU v5e-1, TPU v6e-1), "Stop all sessions", "Preferences".
-- Şimdilik tıklayınca bir şey yapmasın. Sadece "Preferences" çalışsın: `this.openPreferences()` (bunu indicator'a callback olarak geçir).
-- Kaynak: https://gjs.guide/extensions/topics/popup-menu.html
+**Test:** Logda `ready` görünüyor. Uygulamayı kapatınca hata vermiyor.
 
-**Test:** Menü açılıyor, öğeler yerinde. Preferences boş bir pencere açıyor.
+### E4: Menüyü uygulamanın verisiyle kur (ui/indicator.js)
+- Eski `_refresh`, `_sessions`, `_usage`, `_error`, `_missing`, `_loaded`, `_creating`, `_stopping`, `_scripts`, `_paused` ve `_schedule`/zamanlayıcı kodunun yerini artık proxy'nin özellikleri alıyor: `Sessions`, `Balance`, `UsageRate`, `Status`, `StatusMessage`, `Scripts`. Bunları sil.
+- `_buildMenu`, bu özelliklerden menüyü kurmalı ve `g-properties-changed` geldiğinde tekrar çağrılmalı.
+- Bir session'ın durumu `state` anahtarından geliyor: `running`, `creating` ya da `stopping`. Script çalışıyorsa `script` anahtarı dolu oluyor.
+- Panel sayacı = `Sessions` sayısı.
+- Menü açılınca `RefreshRemote()` çağır. Arka plandaki yenilemeyi artık uygulama yapıyor, eklentide zamanlayıcı olmamalı.
 
-### T4: prefs.js iskeleti
-- `ExtensionPreferences`'tan türeyen bir sınıf ve `fillPreferencesWindow(window)` yaz. İçine bir `Adw.PreferencesPage` ve boş gruplar koy: "Colab", "New sessions", "Scripts", "Compute units".
-- prefs.js içinde `St`, `Clutter`, `Meta`, `Shell` import etme. extension.js içinde de `Gtk`, `Adw`, `Gdk` import etme.
-- Kaynak: https://gjs.guide/extensions/development/preferences.html
+**Test:** Sahte colab ile çalışan bir session menüde görünüyor ve sayaç doğru.
 
-**Test:** Ayarlar penceresi gruplarla açılıyor.
+### E5: Eylemler (ui/indicator.js)
+Eski metotların gövdesini, uygulamanın metotlarını çağıran tek satırlara indir (`...Remote` biçimiyle çağır):
 
-### T5: Session satırları (sabit veriyle)
-- Elle yazdığın 2 örnek session'dan menü oluşturan bir metot yaz (ör. `qwen · G4`, `Unnamed session · CPU`). Her session bir `PopupSubMenuMenuItem` olsun, altında "Open in browser" ve "Stop" bulunsun.
-- Menüyü yeniden kurarken eski öğeleri temizle (`removeAll` ya da kendi section'ın).
-- Panel ikonunun yanına session sayısını gösteren bir `St.Label` ekle. Sayı 0 ise gizle.
+| Eski | Yeni |
+|---|---|
+| `_newSession(acc)` | `NewSession(acc)`, varsayılan donanım için `''` |
+| `_cancelCreate(name)` | `CancelNewSession(name)` |
+| `_stop(s)` | `StopSession(s.name \|\| s.endpoint)` |
+| `_stopAll()` | `StopAllSessions()` |
+| `_runScript(name, path)` | `RunScript(name, dosyaAdı)` |
+| `_openInBrowser(name)` | `GetBrowserUrl(name)`, sonra `Gio.AppInfo.launch_default_for_uri` |
+| `_signIn()` | `SignIn()` |
 
-**Test:** İki session ve sayaç görünüyor, alt menüler açılıyor.
+- "New session with…" listesini sabit dizi yerine `Accelerators` özelliğinden kur.
+- `creating` ve `stopping` durumlarında ve script çalışırken `content-loading-symbolic` ikonunu göster.
+- Log açmak için session'ın `log` anahtarını kullan.
 
----
+**Test:** Yeni session aç (sahte colab'da 3 sn sürer), durdur, tümünü durdur, script çalıştır, logu aç.
 
-## Arka uca bağlı görevler (karar verilince açılacak)
+### E6: Bildirimler (ui/indicator.js)
+- Uygulamanın `Event(kind, session, message)` sinyaline `connectSignal` ile bağlan, `destroy()` içinde `disconnectSignal` ile kopar.
+- Her `kind` için `Main.notify` ile kısa bir bildirim göster. Eski koddaki dağınık `notify(...)` çağrılarını sil.
 
-Bu görevler session listesinin, yeni session açmanın, durdurmanın, scriptlerin ve kapanışta durdurmanın **nereden** geleceğine bağlı: colab CLI'ı doğrudan çağırmak mı, yoksa D-Bus üzerinden bir uygulamayla konuşmak mı. Karar verilince buraya yazacağım:
+**Test:** Session hazır olunca ve script bitince bildirim geliyor.
 
-- T6: Gerçek session listesini almak ve menüyü güncellemek
-- T7: New session ve Stop eylemleri, sürüyor/oluşturuluyor durumları (`content-loading-symbolic` ikonu)
-- T8: Bildirimler (`Main.notify`)
-- T9: Script klasörü ve başlangıç scripti
-- T10: Ayarlar sayfasını gerçek ayarlara bağlamak
-- T11: Kapanışta tüm session'ları durdurmak
-- T12: Uygulama/CLI kurulu değilse kurulum talimatı göstermek
+### E7: lib/ klasörünü sil
+- `lib/cli.js`, `lib/runner.js` ve `lib/autostop.js` artık uygulamada (`app/colab.js`, `app/runner.js`, `app/autostop.js`). Eklentiden tamamen sil.
+- Indicator'ın hâlâ kullandığı küçük şeyler varsa (`fmt`, `acceleratorLabel` gibi), sadece gerekenleri indicator'a ya da küçük bir yardımcı dosyaya yaz.
+- Eklenti artık hiç subprocess başlatmamalı. `Gio.Subprocess` geçmemeli.
 
----
+**Test:** `grep -r Subprocess extension.js prefs.js ui` boş. Menüdeki her şey çalışıyor.
 
-## Göndermeden önce
-- `shexli` temiz çıkmalı. Her `connect`'in `disable()`'da bir `disconnect`'i, her `timeout_add`'in de bir `source_remove`'u olmalı.
-- Fazladan `?.`, `try/catch` ve `_destroyed` gibi bayraklar kullanma (best practices bunları işaretliyor).
+### E8: Ayarlar (prefs.js)
+- Ayarlar artık uygulamanın D-Bus özellikleri: `ScriptsFolder`, `StartupScript`, `RunStartupScript`, `StopOnLogout`, `DefaultAccelerator`, `HighMem`, `NamePrefix`, `RefreshInterval`. prefs.js içinde de bir proxy oluştur (Gtk tarafında `Gio` serbest). Satırları `settings.bind` yerine bu özelliklere bağla: değer değişince proxy'ye yaz, `g-properties-changed` gelince satırı güncelle.
+- "colab path" satırını sil, colab'ı uygulama kendisi buluyor. Onun yerine uygulamanın `Status` ve `StatusMessage` değerlerini gösteren bir satır koy.
+- Başlangıç scripti listesini `listFolder` yerine `Scripts` özelliğinden kur.
+- `show-count` gibi sadece eklentiyi ilgilendiren bir ayar istersen GSettings'te tutabilirsin. İstemezsen `schemas/` klasörünü tamamen sil (E1'de `settings-schema`'yı da sildik).
+- Uygulama yoksa sayfada sadece kurulum talimatı görünsün (E9 ile aynı metin).
+
+**Test:** Ayarı değiştir, `cat ~/.config/colab-sessions/settings.json` ile yansıdığını kontrol et.
+
+### E9: Uygulama kurulu değilse
+- Proxy oluşturulamıyorsa (`ServiceUnknown` hatası) menüde "Install the Colab Sessions app" öğesi göster. Tıklanınca kurulum komutunu ve linki gösteren bir pencere açılsın.
+- Komut: `curl -fsSL https://github.com/wwardaww/colab-extension/releases/latest/download/install.sh | bash`
+- **Kurallar (bunlara uymazsan ret):**
+  - Eklenti hiçbir şeyi **kendisi indirmez ve kurmaz**: `curl`, `pip` ya da kurulum scriptini çalıştırmaz, binary taşımaz. Kurallar pip ya da npm kurulumuna bile ancak kullanıcı açıkça tıkladığında izin veriyor. En güvenlisi komutu gösterip kullanıcının çalıştırmasıdır.
+  - Komutu panoya kopyalayan bir buton koyarsan, panoyu kullandığını `description` içinde yazmalısın.
+  - Linki açmak için `Gio.AppInfo.launch_default_for_uri` kullan.
+- Uygulama sonradan kurulursa eklentinin bunu fark etmesi için `Gio.bus_watch_name` kullan. `disable()` içinde `Gio.bus_unwatch_name` ile bırak.
+- Eski AI Assistant'taki `InstallDialog` bu işin iyi bir örneği.
+
+**Test:** Uygulamayı kaldırınca (`scripts/install-app.sh --uninstall`) kurulum öğesi çıkıyor. Tekrar kurunca kendiliğinden düzeliyor.
+
+### E10: Temizlik (best practices)
+- Gerekmeyen `?.`, `try/catch` ve `typeof` kontrollerini sil (ör. `notify()` içindeki try/catch).
+- `refresh.activate = ...` gibi bir metodu üzerine yazma hilesi yerine düz bir çözüm kullan.
+- Yorumları kısalt: sadece "neden" sorusunu cevaplayan yorumlar kalsın.
+- `GTypeName: 'ColabSessions_Indicator'` kalsın, AI Assistant'la çakışmayı o önlüyor.
 - Log sadece hatalar için.
-- Zip'e sadece gereken dosyalar girmeli: build scripti, `.po` ya da `.pot` olmamalı.
+
+### E11: Çeviri, build, kontrol
+- `scripts/update-po.sh` çalıştır, `po/tr.po` içindeki yeni ve değişen metinleri çevir.
+- `scripts/build.sh` artık `lib/` ve `schemas/` kopyalamamalı. Bunu düzenle (build scripti zip'e girmiyor, bu görev serbest).
+- `shexli` her zip için temiz çıkmalı.
+- Zip'e sadece eklenti dosyaları girmeli. `app/`, `tests/`, `docs/`, `.po` ve `.pot` dosyaları girmemeli.
