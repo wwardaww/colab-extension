@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The top bar icon and its menu: running sessions, sessions being created,
-// startup scripts that run, and the actions on them.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -44,9 +43,7 @@ const timeLabel = date => `${String(date.getHours()).padStart(2, '0')}:${String(
 
 const fileStamp = date => date.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 
-// An explicit GTypeName: GJS would otherwise name it after the file path
-// (Gjs_ui_indicator_Indicator), which clashes with any other extension that
-// also has a ui/indicator.js with an Indicator class.
+
 export const Indicator = GObject.registerClass({
     GTypeName: 'ColabSessions_Indicator',
 },
@@ -103,7 +100,6 @@ class Indicator extends PanelMenu.Button {
         this._refresh(false);
     }
 
-    // --- data --------------------------------------------------------------
 
     _schedule() {
         if (this._timerId)
@@ -173,11 +169,7 @@ class Indicator extends PanelMenu.Button {
         this._countLabel.visible = n > 0 && this._settings.get_boolean('show-count');
     }
 
-    // --- actions -----------------------------------------------------------
-
     async _signIn() {
-        // Any colab command starts the Google sign-in in the browser when
-        // there is no login yet; give it time.
         notify(_('Colab Sessions'), _('Finish the Google sign-in in your browser.'));
         try {
             const res = await this._runner.run(['sessions'], {timeout: SIGN_IN_TIMEOUT});
@@ -301,8 +293,6 @@ class Indicator extends PanelMenu.Button {
         this._sessions.forEach(s => this._stopping.add(s.name ?? s.endpoint));
         this._buildMenu();
         try {
-            // --all stops the sessions with a local record; runtimes without
-            // one (shown as unnamed) are stopped by endpoint.
             const res = await this._runner.run(['stop', '--all'], {keep: true});
             if (!res.ok)
                 notify(_('Could not stop the sessions'), cleanError(res.stderr || res.stdout));
@@ -330,9 +320,6 @@ class Indicator extends PanelMenu.Button {
         }
     }
 
-    // --- menu --------------------------------------------------------------
-
-    /** A line of text, with a status icon instead of a symbol in the text. */
     _addInfo(text, iconName = null) {
         const params = {reactive: false, can_focus: false};
         const item = iconName
@@ -397,7 +384,6 @@ class Indicator extends PanelMenu.Button {
             this._paused = false;
             this._refresh(true);
         });
-        // Keep the menu open while refreshing.
         refresh.activate = () => {
             this._paused = false;
             this._refresh(true);
