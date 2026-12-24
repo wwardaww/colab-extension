@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="colabsessions">
+  <schema id="org.gnome.shell.extensions.colabsessions" path="/org/gnome/shell/extensions/colabsessions/">
+    <key name="colab-path" type="s">
+      <default>''</default>
+      <summary>Path of the colab command line tool</summary>
+      <description>Empty: look for colab on PATH and in ~/.local/bin.</description>
+    </key>
+    <key name="default-accelerator" type="s">
+      <choices>
+        <choice value="CPU"/>
+        <choice value="T4"/>
+        <choice value="L4"/>
+        <choice value="G4"/>
+        <choice value="H100"/>
+        <choice value="A100"/>
+        <choice value="V5E1"/>
+        <choice value="V6E1"/>
+      </choices>
+      <default>'CPU'</default>
+      <summary>Hardware of a new session started with one click</summary>
+    </key>
+    <key name="high-mem" type="b">
+      <default>false</default>
+      <summary>Ask for a high-RAM machine (Colab Pro or Pro+)</summary>
+    </key>
+    <key name="name-prefix" type="s">
+      <default>'gnome'</default>
+      <summary>Start of the names of new sessions</summary>
+      <description>New sessions are named like prefix-MMDD-HHMM.</description>
+    </key>
+    <key name="scripts-folder" type="s">
+      <default>''</default>
+      <summary>Local folder with scripts for Colab sessions</summary>
+    </key>
+    <key name="startup-script" type="s">
+      <default>''</default>
+      <summary>Script in the scripts folder that runs on every new session</summary>
+      <description>A file name in the scripts folder (.py, .ipynb or .sh). Empty: none.</description>
+    </key>
+    <key name="run-startup-script" type="b">
+      <default>true</default>
+      <summary>Run the startup script when a new session is ready</summary>
+    </key>
+    <key name="stop-on-logout" type="b">
+      <default>true</default>
+      <summary>Stop all sessions when the desktop session ends</summary>
+      <description>Runs colab stop --all when you log out, restart or shut down, through a systemd user unit.</description>
+    </key>
+    <key name="refresh-interval" type="i">
+      <range min="0" max="3600"/>
+      <default>300</default>
+      <summary>Seconds between background refreshes of the session list (0: only when the menu opens)</summary>
+    </key>
+    <key name="show-count" type="b">
+      <default>true</default>
+      <summary>Show the number of running sessions next to the top bar icon</summary>
+    </key>
+  </schema>
+</schemalist>

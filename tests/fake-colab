@@ -1,0 +1,55 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A stand-in for Google's colab CLI, so the app and the extension can be
+# tried without signing in or using compute units:
+#
+#   COLAB_SESSIONS_COLAB=$PWD/tests/fake-colab colab-sessions
+#
+# Sessions live in $FAKE_COLAB_STATE (default /tmp/fake-colab-$USER).
+# "colab new" takes $FAKE_COLAB_DELAY seconds (default 3).
+state="${FAKE_COLAB_STATE:-/tmp/fake-colab-$USER}"
+touch "$state"
+echo "$(date +%T) $*" >> "$state.calls"
+
+case "$1" in
+    sessions)
+        if [[ -s "$state" ]]; then
+            cat "$state"
+        else
+            echo "[colab] No active sessions found on server."
+        fi
+        ;;
+    usage)
+        echo "Current balance: 2987.50 compute units"
+        echo "Usage rate: $(( $(wc -l < "$state") * 5 )).00/hr"
+        echo "Active assignments: $(wc -l < "$state")"
+        ;;
+    new)
+        name="$3"
+        hardware="${5:-CPU}"
+        echo "[colab] Creating session '$name'..."
+        sleep "${FAKE_COLAB_DELAY:-3}"
+        echo "[$name] m-s-$name | Hardware: ${hardware^^} | Shape: Standard | Variant: GPU" >> "$state"
+        echo "[colab] Session READY."
+        ;;
+    stop)
+        if [[ "$2" == --all ]]; then
+            : > "$state"
+        else
+            grep -v -e "^\[$3\] " -e " $3 |" "$state" > "$state.tmp"
+            mv "$state.tmp" "$state"
+        fi
+        echo "[colab] Session terminated."
+        ;;
+    exec)
+        echo "running on $3"
+        if [[ "${*: -2:1}" == -f ]]; then cat "${*: -1}"; else cat; fi
+        ;;
+    url)
+        echo "https://colab.research.google.com/notebooks/empty.ipynb#fake=$3"
+        ;;
+    *)
+        echo "fake-colab: $1 is not faked" >&2
+        exit 2
+        ;;
+esac

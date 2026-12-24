@@ -1,0 +1,76 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!--
+  The D-Bus interface of the Colab Sessions app, used by the GNOME Shell
+  extension. Bus name io.github.wwardaww.ColabSessions on the session bus,
+  object path /io/github/wwardaww/ColabSessions. The app is D-Bus
+  activatable: calling it starts it. See docs/DBUS.md.
+-->
+<node>
+  <interface name="io.github.wwardaww.ColabSessions1">
+
+    <!-- State. Every change is announced with PropertiesChanged. -->
+    <property name="Version" type="s" access="read"/>
+    <!-- "loading", "ready", "no-cli", "signed-out" or "error" -->
+    <property name="Status" type="s" access="read"/>
+    <property name="StatusMessage" type="s" access="read"/>
+    <!-- One dict per session, see docs/DBUS.md for the keys -->
+    <property name="Sessions" type="aa{sv}" access="read"/>
+    <!-- Compute units; -1 while unknown -->
+    <property name="Balance" type="d" access="read"/>
+    <property name="UsageRate" type="d" access="read"/>
+    <!-- .py, .ipynb and .sh file names in ScriptsFolder -->
+    <property name="Scripts" type="as" access="read"/>
+    <!-- "CPU", "T4", "L4", "G4", "H100", "A100", "V5E1", "V6E1" -->
+    <property name="Accelerators" type="as" access="read"/>
+
+    <!-- Settings, kept by the app in ~/.config/colab-sessions/settings.json -->
+    <property name="ScriptsFolder" type="s" access="readwrite"/>
+    <property name="StartupScript" type="s" access="readwrite"/>
+    <property name="RunStartupScript" type="b" access="readwrite"/>
+    <property name="StopOnLogout" type="b" access="readwrite"/>
+    <property name="DefaultAccelerator" type="s" access="readwrite"/>
+    <property name="HighMem" type="b" access="readwrite"/>
+    <property name="NamePrefix" type="s" access="readwrite"/>
+    <!-- Seconds between background refreshes; 0: only on Refresh() -->
+    <property name="RefreshInterval" type="u" access="readwrite"/>
+
+    <!-- Ask colab for the sessions and the balance again. -->
+    <method name="Refresh"/>
+    <!-- Start creating a session; "" = DefaultAccelerator. Returns at once
+         with the new session's name; Sessions shows it as "creating". -->
+    <method name="NewSession">
+      <arg name="accelerator" type="s" direction="in"/>
+      <arg name="name" type="s" direction="out"/>
+    </method>
+    <method name="CancelNewSession">
+      <arg name="name" type="s" direction="in"/>
+    </method>
+    <!-- A session's name, or its endpoint for an unnamed one. -->
+    <method name="StopSession">
+      <arg name="session" type="s" direction="in"/>
+    </method>
+    <method name="StopAllSessions"/>
+    <!-- Run a file from Scripts on a session. Returns its log file. -->
+    <method name="RunScript">
+      <arg name="session" type="s" direction="in"/>
+      <arg name="script" type="s" direction="in"/>
+      <arg name="log" type="s" direction="out"/>
+    </method>
+    <!-- A link that opens the Colab web UI on this session. -->
+    <method name="GetBrowserUrl">
+      <arg name="session" type="s" direction="in"/>
+      <arg name="url" type="s" direction="out"/>
+    </method>
+    <!-- Start the Google sign-in of the colab tool in the browser. -->
+    <method name="SignIn"/>
+
+    <!-- Something the user should hear about. kind: "session-ready",
+         "session-failed", "script-finished", "script-failed",
+         "stop-failed", "error". -->
+    <signal name="Event">
+      <arg name="kind" type="s"/>
+      <arg name="session" type="s"/>
+      <arg name="message" type="s"/>
+    </signal>
+  </interface>
+</node>
